@@ -38,6 +38,9 @@ app.get('/api/parts', async (req, res) => {
   }
 });
 
+// Неизвестные пути /api не должны отдавать HTML фронтенда.
+app.use('/api', (_req, res) => res.status(404).json({ error: 'Неизвестный метод API.' }));
+
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const distPath = path.resolve(dirname, '../dist');
 if (fs.existsSync(path.join(distPath, 'index.html'))) {

@@ -32,20 +32,29 @@ export function parseSupplierResponse(payload) {
   return { goods: payload.goods };
 }
 
-export async function fetchParts({ key, number, brand, analogues, isDemo = false, fetchImpl = fetch }) {
+export async function fetchParts({ key, number, brand, analogues, isDemo = false, fetchImpl = fetch, timeoutMs = 15000 }) {
   if (isDemo) return getDemoResponse({ number, brand, analogues });
   if (!key) throw new Error('Ключ API не настроен. Добавьте FAVORIT_API_KEY в .env.');
 
   const url = makeUpstreamUrl({ key, number, brand, analogues });
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetchImpl(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
+    let response;
+    try {
+      response = await fetchImpl(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
+    } catch (error) {
+      if (controller.signal.aborted) throw error;
+      // Текст сетевой ошибки Node («fetch failed») пользователю ничего не говорит.
+      throw new Error('Не удалось связаться с API поставщика.');
+    }
     if (!response.ok) throw new Error(`Поставщик вернул HTTP ${response.status}.`);
     let payload;
     try {
       payload = await response.json();
-    } catch {
+    } catch (error) {
+      // Тайм-аут во время чтения тела ответа — это тайм-аут, а не «не JSON».
+      if (controller.signal.aborted) throw error;
       throw new Error('Поставщик вернул ответ не в формате JSON.');
     }
     return parseSupplierResponse(payload);

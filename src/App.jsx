@@ -113,7 +113,7 @@ export default function App() {
   return <div className="app-shell">
     <header className="site-header"><div className="container-xl header-content">
       <div className="brand-logo"><span className="logo-mark"><i /><i /><i /></span><span className="logo-text">FAVORIT <small>PARTS</small></span></div>
-      <div className="header-right"><span className="header-caption">Каталог запчастей</span><span className={`mode-pill ${mode === 'demo' ? 'demo' : 'live'}`}><span className="mode-dot" />{mode === 'demo' ? 'Демо-режим' : mode === 'real' ? 'Подключено к API' : 'Проверка подключения'}</span></div>
+      <div className="header-right"><span className="header-caption">Каталог запчастей</span><span className={`mode-pill ${mode === 'demo' ? 'demo' : 'live'}`}><span className="mode-dot" />{mode === 'demo' ? 'Демо-режим' : mode === 'real' ? 'Режим реального API' : 'Проверка подключения'}</span></div>
     </div></header>
 
     <main className="container-xl page-main">

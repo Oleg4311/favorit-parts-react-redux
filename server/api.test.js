@@ -26,3 +26,18 @@ test('demo mode works without key', async () => {
   const payload=await fetchParts({isDemo:true,number:'01089',brand:'MEYLE',analogues:'on'});
   assert.ok(payload.goods[0].analogues.length>0);
 });
+
+test('network failure gets a readable message', async () => {
+  const fetchImpl = async () => { throw new TypeError('fetch failed'); };
+  await assert.rejects(fetchParts({ key: 'k', number: '1', fetchImpl }), /Не удалось связаться с API поставщика/);
+});
+
+test('timeout while reading the response body stays a timeout', async () => {
+  const fetchImpl = async (_url, { signal }) => ({
+    ok: true,
+    json: () => new Promise((_resolve, reject) => {
+      signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+    }),
+  });
+  await assert.rejects(fetchParts({ key: 'k', number: '1', fetchImpl, timeoutMs: 5 }), { name: 'AbortError' });
+});
